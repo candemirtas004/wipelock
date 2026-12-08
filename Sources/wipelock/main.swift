@@ -24,11 +24,15 @@ do {
     fail("\(error)\n\n\(usage)")
 }
 
-guard Accessibility.isTrusted(prompt: true) else {
+guard Accessibility.isTrusted(prompt: false) else {
+    Accessibility.openSettings()
+    let terminal = Accessibility.terminalName ?? "your terminal app"
     fail("""
     Accessibility permission is required to block the keyboard.
-      System Settings → Privacy & Security → Accessibility
-      Enable the app you run wipelock from (Terminal, iTerm, Ghostty, …), then run wipelock again.
+
+      I opened System Settings → Privacy & Security → Accessibility for you.
+      1. Turn on “\(terminal)” (if it isn't listed, click + and add it from /Applications).
+      2. Quit \(terminal) completely (⌘Q), reopen it, and run wipelock again.
     """)
 }
 

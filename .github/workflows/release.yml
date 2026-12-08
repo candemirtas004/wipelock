@@ -1,0 +1,48 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test
+        run: swift test
+
+      - name: Build universal binary
+        run: |
+          swift build -c release --arch arm64 --arch x86_64
+          BIN="$(swift build -c release --arch arm64 --arch x86_64 --show-bin-path)/wipelock"
+          lipo -info "$BIN"
+          mkdir -p dist
+          cp "$BIN" dist/wipelock
+          codesign --force --sign - dist/wipelock
+
+      - name: Check version matches tag
+        run: |
+          expected="wipelock ${GITHUB_REF_NAME#v}"
+          actual="$(dist/wipelock --version)"
+          [ "$actual" = "$expected" ] || { echo "Version mismatch: '$actual' vs tag '$expected'"; exit 1; }
+
+      - name: Package
+        run: |
+          cd dist
+          tar -czf wipelock-macos-universal.tar.gz wipelock
+          shasum -a 256 wipelock-macos-universal.tar.gz > wipelock-macos-universal.tar.gz.sha256
+          cat wipelock-macos-universal.tar.gz.sha256
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/wipelock-macos-universal.tar.gz \
+            dist/wipelock-macos-universal.tar.gz.sha256 \
+            --title "$GITHUB_REF_NAME" --generate-notes

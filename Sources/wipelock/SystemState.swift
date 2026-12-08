@@ -1,3 +1,4 @@
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import IOKit
@@ -9,6 +10,24 @@ enum Accessibility {
     static func isTrusted(prompt: Bool) -> Bool {
         let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
         return AXIsProcessTrustedWithOptions([key: prompt] as CFDictionary)
+    }
+
+    static func openSettings() {
+        let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!
+        NSWorkspace.shared.open(url)
+    }
+
+    /// Human-readable name of the terminal wipelock is running in, if known.
+    static var terminalName: String? {
+        switch ProcessInfo.processInfo.environment["TERM_PROGRAM"] {
+        case "Apple_Terminal": return "Terminal"
+        case "iTerm.app": return "iTerm"
+        case "ghostty": return "Ghostty"
+        case "WarpTerminal": return "Warp"
+        case "vscode": return "Visual Studio Code"
+        case "WezTerm": return "WezTerm"
+        default: return nil
+        }
     }
 }
 

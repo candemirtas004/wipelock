@@ -4,92 +4,52 @@ Lock your MacBook's keyboard and trackpad and black out the screen while you cle
 
 To unlock, **type the unlock phrase (default `unlock`) one key at a time**. Wiping with a cloth presses many keys at once and in random order, so it can't type the phrase by accident.
 
-## Requirements
+## Install
 
-- macOS 13 (Ventura) or later
-- Swift 5.9+: install **Xcode** from the App Store, or just the Command Line Tools:
+Paste this in Terminal. No Xcode needed: it downloads a prebuilt universal binary (Apple Silicon + Intel), verifies its checksum and installs it to `/usr/local/bin`, asking for your password if needed:
 
-  ```sh
-  xcode-select --install
-  ```
+```sh
+curl -fsSL https://raw.githubusercontent.com/candemirtas004/wipelock/main/install.sh | sh
+```
 
-## Installation
+Requires macOS 13 (Ventura) or later.
 
-### 1. Clone and build
+### One-time permission
+
+wipelock needs **Accessibility** permission to block the keyboard. Because it runs inside your terminal, the permission goes to your **terminal app**:
+
+1. Run `wipelock -t 30`. If permission is missing, wipelock opens **System Settings → Privacy & Security → Accessibility** for you and tells you which app to enable.
+2. Turn on your terminal app (Terminal, iTerm2, Ghostty, …).
+3. Quit the terminal completely (**⌘Q**), reopen it, and run `wipelock -t 30` again.
+
+The screen fades to black. Type `unlock` one key at a time, or wait 30 seconds for the auto-unlock.
+
+### Update / uninstall
+
+Run the install command again to update. To uninstall:
+
+```sh
+sudo rm /usr/local/bin/wipelock
+```
+
+### Build from source
+
+Needs Swift 5.9+ (Xcode or `xcode-select --install`):
 
 ```sh
 git clone https://github.com/candemirtas004/wipelock.git
 cd wipelock
 make build
-```
-
-This builds the release binary at `.build/release/wipelock`.
-
-### 2. Put it on your PATH
-
-**Option A: system-wide (`/usr/local/bin`, needs your password)**
-
-```sh
-sudo mkdir -p /usr/local/bin
 sudo install -m 755 .build/release/wipelock /usr/local/bin/wipelock
 ```
 
-> Don't run `sudo make install`. It runs the build as root, and the root-owned files it leaves in `.build/` break later builds. If that already happened, fix it with `sudo chown -R "$USER" .build`.
+### Releasing (maintainers)
 
-**Option B: user-only (`~/.local/bin`, no sudo)**
-
-```sh
-make install PREFIX=~/.local
-```
-
-If `~/.local/bin` isn't on your PATH yet, add it:
+Bump `version` in `Sources/wipelock/main.swift`, then push a matching tag. GitHub Actions builds, tests and publishes the release that `install.sh` downloads:
 
 ```sh
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
-source ~/.zshrc
+git tag v0.1.1 && git push origin v0.1.1
 ```
-
-Check that it works:
-
-```sh
-wipelock --version
-```
-
-### 3. Grant Accessibility permission
-
-wipelock blocks input with a HID event tap, which macOS only allows for apps that have **Accessibility** permission. Because wipelock runs inside your terminal, the permission goes to the **terminal app**, not to wipelock itself.
-
-1. Run `wipelock` once. macOS shows a permission prompt and wipelock exits with a message.
-2. Open **System Settings → Privacy & Security → Accessibility**.
-3. Turn on your terminal app (Terminal, iTerm2, Ghostty, …). If it isn't listed, click **+** and add it from `/Applications` (Terminal lives in `/Applications/Utilities`).
-4. **Quit the terminal completely (⌘Q) and reopen it.** The permission only applies after a restart.
-
-### 4. Try it safely
-
-For the first run, use a short timeout so that it unlocks automatically, even if something goes wrong:
-
-```sh
-wipelock -t 30
-```
-
-The screen fades to black. Type `unlock` one key at a time, or wait 30 seconds.
-
-### Updating
-
-```sh
-cd wipelock
-git pull
-make build
-sudo install -m 755 .build/release/wipelock /usr/local/bin/wipelock   # or: make install PREFIX=~/.local
-```
-
-### Uninstalling
-
-```sh
-sudo rm /usr/local/bin/wipelock      # or: rm ~/.local/bin/wipelock
-```
-
-You can also remove your terminal from the Accessibility list if no other tool needs it.
 
 ## Usage
 
