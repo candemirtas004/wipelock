@@ -6,13 +6,19 @@ To unlock, **type the unlock phrase (default `unlock`) one key at a time**. Wipi
 
 ## Install
 
-Paste this in Terminal. No Xcode needed: it downloads a prebuilt universal binary (Apple Silicon + Intel), verifies its checksum and installs it to `/usr/local/bin`, asking for your password if needed:
+**Homebrew**
+
+```sh
+brew install candemirtas004/tap/wipelock
+```
+
+**Or without Homebrew**: paste this in Terminal. It downloads a prebuilt universal binary (Apple Silicon + Intel), verifies its checksum and installs it to `/usr/local/bin`, asking for your password if needed:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/candemirtas004/wipelock/main/install.sh | sh
 ```
 
-Requires macOS 13 (Ventura) or later.
+Neither option needs Xcode. Requires macOS 13 (Ventura) or later.
 
 ### One-time permission
 
@@ -26,11 +32,8 @@ The screen fades to black. Type `unlock` one key at a time, or wait 30 seconds f
 
 ### Update / uninstall
 
-Run the install command again to update. To uninstall:
-
-```sh
-sudo rm /usr/local/bin/wipelock
-```
+- Homebrew: `brew upgrade wipelock` / `brew uninstall wipelock`
+- Install script: run it again to update; `sudo rm /usr/local/bin/wipelock` to uninstall
 
 ### Build from source
 
@@ -50,6 +53,8 @@ Bump `version` in `Sources/wipelock/main.swift`, then push a matching tag. GitHu
 ```sh
 git tag v0.1.1 && git push origin v0.1.1
 ```
+
+Then update the Homebrew formula in [candemirtas004/homebrew-tap](https://github.com/candemirtas004/homebrew-tap) (`Formula/wipelock.rb`): set `url` to the new tag and `sha256` to the value in the release's `.sha256` asset.
 
 ## Usage
 
